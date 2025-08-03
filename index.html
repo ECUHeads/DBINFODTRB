@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แดชบอร์ดการควบคุมข้อมูลและการกำกับดูแล</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A thematic, non-linear SPA design. The structure includes a main header for navigation, a 'Core Idea' section summarizing the key takeaway that governance is a continuous program, a 'Governance Framework' section with an interactive diagram for the 4 pillars, an 'Access Control Models' section featuring an interactive comparison chart linked to detailed info cards, and an 'Implementation Roadmap' visualized as a clickable stepper. This structure was chosen to transform the dense report into an exploratory, user-driven experience, allowing users to dive into specific topics of interest in any order, which enhances usability and comprehension over a linear document format. -->
+    <!-- Visualization & Content Choices: 
+        - 4 Pillars: Report Info -> 4 pillars of data governance. Goal -> Organize & Inform. Viz -> Interactive HTML/CSS quadrant diagram. Interaction -> Click to reveal details. Justification -> More engaging than a static list. Library -> HTML/CSS.
+        - Access Control Models: Report Info -> Comparison table of access models. Goal -> Compare & Inform. Viz -> Horizontal Bar Chart (Chart.js) comparing models on Flexibility vs. Security. Interaction -> Clicking a model's bar updates a detail card with its pros, cons, and use cases. Justification -> Provides quick visual comparison and allows deep-dives without clutter. Library -> Chart.js.
+        - Implementation Roadmap: Report Info -> 8-step implementation plan. Goal -> Explain a process. Viz -> Vertical stepper/timeline. Interaction -> Click a step to expand its description. Justification -> Simplifies a complex process into digestible, sequential steps. Library -> HTML/CSS.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #FDFBF8;
+            color: #4B4B4B;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link:hover {
+            color: #A37E63;
+            border-bottom-color: #A37E63;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #EAEAEA;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.07);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        .step-item.active .step-circle {
+            background-color: #A37E63;
+            color: #FFFFFF;
+            border-color: #A37E63;
+        }
+        .step-item.active .step-title {
+            color: #A37E63;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-200">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-gray-800">การกำกับดูแลข้อมูล</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#framework" class="nav-link border-b-2 border-transparent pb-1">กรอบการทำงาน</a>
+                <a href="#access-control" class="nav-link border-b-2 border-transparent pb-1">การควบคุมการเข้าถึง</a>
+                <a href="#roadmap" class="nav-link border-b-2 border-transparent pb-1">แผนการดำเนินงาน</a>
+                <a href="#concepts" class="nav-link border-b-2 border-transparent pb-1">แนวคิดสำคัญ</a>
+            </div>
+            <div class="md:hidden">
+                <select onchange="window.location.href=this.value" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                    <option selected disabled>นำทางไปที่...</option>
+                    <option value="#framework">กรอบการทำงาน</option>
+                    <option value="#access-control">การควบคุมการเข้าถึง</option>
+                    <option value="#roadmap">แผนการดำเนินงาน</option>
+                    <option value="#concepts">แนวคิดสำคัญ</option>
+                </select>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="intro" class="text-center mb-24">
+            <h2 class="text-3xl md:text-5xl font-bold text-gray-800 mb-4">เปลี่ยนข้อมูลให้เป็นสินทรัพย์เชิงกลยุทธ์</h2>
+            <p class="text-lg md:text-xl max-w-3xl mx-auto text-gray-600">
+                การควบคุมข้อมูลไม่ใช่แค่ "โครงการ" ที่มีวันสิ้นสุด แต่เป็น "โปรแกรม" ที่ต่อเนื่องและพัฒนาอยู่เสมอ เพื่อสร้างระบบนิเวศข้อมูลที่ปลอดภัย มีคุณค่า และเชื่อถือได้
+            </p>
+        </section>
+
+        <section id="framework" class="mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800">กรอบการกำกับดูแลข้อมูลที่ประสบความสำเร็จ</h3>
+                <p class="text-lg text-gray-600 mt-2">สร้างขึ้นบนสี่เสาหลักที่ทำงานร่วมกัน</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="card p-6 text-center pillar-card" data-pillar="people">
+                    <div class="text-4xl mb-4">👥</div>
+                    <h4 class="text-xl font-semibold mb-2">บุคลากร</h4>
+                    <p class="text-gray-600">ความสำเร็จขึ้นอยู่กับการทำงานร่วมกัน การกำหนดบทบาทที่ชัดเจน และการจัดการการเปลี่ยนแปลง</p>
+                </div>
+                <div class="card p-6 text-center pillar-card" data-pillar="process">
+                    <div class="text-4xl mb-4">🔄</div>
+                    <h4 class="text-xl font-semibold mb-2">กระบวนการ</h4>
+                    <p class="text-gray-600">รับประกันว่าข้อมูลถูกจัดการอย่างสม่ำเสมอและเชื่อถือได้ทั่วทั้งองค์กร</p>
+                </div>
+                <div class="card p-6 text-center pillar-card" data-pillar="stakeholders">
+                    <div class="text-4xl mb-4">🤝</div>
+                    <h4 class="text-xl font-semibold mb-2">ผู้มีส่วนร่วม</h4>
+                    <p class="text-gray-600">ผู้เชี่ยวชาญที่ให้บริบททางธุรกิจและทางเทคนิคที่จำเป็นต่อการกำกับดูแล</p>
+                </div>
+                <div class="card p-6 text-center pillar-card" data-pillar="technology">
+                    <div class="text-4xl mb-4">💻</div>
+                    <h4 class="text-xl font-semibold mb-2">เทคโนโลยี</h4>
+                    <p class="text-gray-600">แพลตฟอร์มและเครื่องมือที่ช่วยให้กระบวนการเป็นอัตโนมัติและขยายขนาดได้</p>
+                </div>
+            </div>
+            <div id="pillar-details" class="mt-8 p-6 bg-white rounded-lg border border-gray-200 min-h-[100px] flex items-center justify-center">
+                <p class="text-gray-500">คลิกที่เสาหลักเพื่อดูคำอธิบายเพิ่มเติม</p>
+            </div>
+        </section>
+
+        <section id="access-control" class="mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800">การเปรียบเทียบโมเดลการควบคุมการเข้าถึง</h3>
+                <p class="text-lg text-gray-600 mt-2">เลือกแนวทางที่เหมาะสมเพื่อสร้างสมดุลระหว่างความปลอดภัยและการใช้งาน</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="chart-container">
+                    <canvas id="accessControlChart"></canvas>
+                </div>
+                <div id="access-control-details" class="card p-6 min-h-[400px]">
+                    <h4 id="ac-title" class="text-2xl font-semibold mb-2 text-gray-800">เลือกโมเดลจากแผนภูมิ</h4>
+                    <p id="ac-description" class="text-gray-600 mb-4">คลิกที่แท่งแผนภูมิเพื่อดูรายละเอียดของแต่ละโมเดลการควบคุมการเข้าถึงข้อมูล</p>
+                    <div id="ac-pros-cons"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="roadmap" class="mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800">แผนการดำเนินงาน 8 ขั้นตอน</h3>
+                <p class="text-lg text-gray-600 mt-2">แนวทางแบบแบ่งระยะสำหรับการเริ่มต้นโปรแกรมการกำกับดูแลข้อมูล</p>
+            </div>
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="w-full md:w-1/3">
+                    <ul id="step-list" class="space-y-4">
+                    </ul>
+                </div>
+                <div class="w-full md:w-2/3 card p-8">
+                    <h4 id="step-detail-title" class="text-2xl font-semibold mb-3 text-gray-800">เริ่มต้นการเดินทาง</h4>
+                    <p id="step-detail-content" class="text-gray-600 leading-relaxed">เลือกขั้นตอนจากรายการด้านซ้ายเพื่อดูรายละเอียดและวัตถุประสงค์ของแต่ละขั้นตอนในการสร้างโปรแกรมการกำกับดูแลข้อมูลที่แข็งแกร่ง</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="concepts" class="mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800">แนวคิดสำคัญอื่นๆ</h3>
+                <p class="text-lg text-gray-600 mt-2">องค์ประกอบที่จำเป็นต่อระบบนิเวศข้อมูลที่สมบูรณ์</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card p-6">
+                    <h4 class="text-xl font-semibold mb-2">คุณภาพข้อมูล (Data Quality)</h4>
+                    <p class="text-gray-600">การรับรองว่าข้อมูลถูกต้อง สอดคล้อง และเชื่อถือได้ เป็นรากฐานของการตัดสินใจที่ดีและลดความเสี่ยงจากการละเมิดข้อมูล</p>
+                </div>
+                <div class="card p-6">
+                    <h4 class="text-xl font-semibold mb-2">การจัดการข้อมูลองค์กร (Entity Info)</h4>
+                    <p class="text-gray-600">การจัดการข้อมูลนิติบุคคลอย่างมีประสิทธิภาพเพื่อการปฏิบัติตามกฎหมาย ลดความเสี่ยง และเพิ่มความโปร่งใสในการดำเนินงาน</p>
+                </div>
+                <div class="card p-6">
+                    <h4 class="text-xl font-semibold mb-2">การปกปิดข้อมูล (De-identification)</h4>
+                    <p class="text-gray-600">กระบวนการลบตัวระบุบุคคลออกจากข้อมูล เพื่อลดความเสี่ยงด้านความเป็นส่วนตัวและสนับสนุนการใช้ข้อมูลเพื่อการวิเคราะห์อย่างปลอดภัย</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-100 border-t border-gray-200">
+        <div class="container mx-auto px-6 py-4 text-center text-gray-500">
+            <p>สร้างขึ้นเพื่อสาธิตการแปลงรายงานเชิงเทคนิคให้เป็นเว็บแอปพลิเคชันแบบโต้ตอบ</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pillarData = {
+                people: {
+                    title: '👥 บุคลากร',
+                    description: 'ความสำเร็จขึ้นอยู่กับการทำงานร่วมกันและการวางแผน เสาหลักนี้มุ่งเน้นไปที่ความมุ่งมั่นในการกำกับดูแลข้อมูล การกำหนดบทบาทและความรับผิดชอบอย่างเป็นทางการ ทักษะที่จำเป็นและความรู้ด้านข้อมูล และแผนการจัดการการเปลี่ยนแปลงที่พัฒนามาอย่างดี'
+                },
+                process: {
+                    title: '🔄 กระบวนการ',
+                    description: 'สิ่งเหล่านี้ช่วยให้มั่นใจว่าข้อมูลได้รับการจัดการอย่างสม่ำเสมอทั่วทั้งองค์กร รับประกันว่ากระบวนการทางธุรกิจที่สำคัญจะใช้ข้อมูลที่เชื่อถือได้ ซึ่งรวมถึงคำจำกัดความข้อมูล กฎ และเป้าหมายที่เป็นจริงและเหมาะสม กระบวนการทางธุรกิจที่ทันสมัย และกฎการกำกับดูแลข้อมูลที่บูรณาการ'
+                },
+                stakeholders: {
+                    title: '🤝 ผู้มีส่วนร่วม',
+                    description: 'คือผู้เชี่ยวชาญด้านธุรกิจและไอทีที่ให้บริบทที่จำเป็น ซึ่งรวมถึงผู้นำทางธุรกิจ เจ้าของกระบวนการ ผู้ดูแลข้อมูล สถาปนิกไอที นักวิเคราะห์ และผู้เชี่ยวชาญด้านระบบ การระบุผู้มีส่วนได้ส่วนเสียและความเชี่ยวชาญของพวกเขาในองค์กรเป็นสิ่งสำคัญ'
+                },
+                technology: {
+                    title: '💻 เทคโนโลยี',
+                    description: 'เสาหลักนี้ประกอบด้วยแพลตฟอร์ม เครื่องมือ และความเชี่ยวชาญที่ช่วยให้กระบวนการกำกับดูแลข้อมูลมีความน่าเชื่อถือ เครื่องมือสำหรับการทำโปรไฟล์ข้อมูล การสืบสายข้อมูล และเมตาดาต้ามีความสำคัญสำหรับการทำให้กระบวนการกำกับดูแลเป็นไปโดยอัตโนมัติและขยายขนาดได้'
+                }
+            };
+
+            const pillarCards = document.querySelectorAll('.pillar-card');
+            const pillarDetails = document.getElementById('pillar-details');
+
+            pillarCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const pillarKey = card.dataset.pillar;
+                    const data = pillarData[pillarKey];
+                    pillarDetails.innerHTML = `<h4 class="text-xl font-semibold mb-2">${data.title}</h4><p class="text-gray-700 text-center">${data.description}</p>`;
+                });
+            });
+            
+            const accessControlData = [
+                {
+                    name: 'MAC',
+                    title: 'Mandatory Access Control',
+                    description: 'รูปแบบที่เข้มงวดที่สุด โดยการตัดสินใจการเข้าถึงทั้งหมดจะทำโดยผู้มีอำนาจเพียงคนเดียว ใช้ในสภาพแวดล้อมที่มีความปลอดภัยสูง',
+                    pros: ['ความปลอดภัยสูงสุด', 'การควบคุมเข้มงวด'],
+                    cons: ['ไม่ยืดหยุ่น', 'ซับซ้อนในการจัดการ'],
+                    flexibility: 1,
+                    security: 5
+                },
+                {
+                    name: 'RBAC',
+                    title: 'Role-Based Access Control',
+                    description: 'ให้สิทธิ์การเข้าถึงตามตำแหน่งหรือบทบาทของบุคคลในองค์กร ทำให้การบริหารจัดการง่ายขึ้น',
+                    pros: ['จัดการง่าย', 'สอดคล้องทั้งองค์กร'],
+                    cons: ['ไม่ยืดหยุ่นสำหรับกรณีเฉพาะ'],
+                    flexibility: 3,
+                    security: 4
+                },
+                {
+                    name: 'DAC',
+                    title: 'Discretionary Access Control',
+                    description: 'รูปแบบที่ยืดหยุ่นที่สุด อนุญาตให้ผู้ใช้ที่ได้รับสิทธิ์สามารถแบ่งปันสิทธิ์กับผู้อื่นได้',
+                    pros: ['ยืดหยุ่นสูง', 'ปรับขนาดง่าย'],
+                    cons: ['ความเสี่ยงด้านความปลอดภัยสูง'],
+                    flexibility: 5,
+                    security: 1
+                },
+                {
+                    name: 'RuBAC',
+                    title: 'Rule-Based Access Control',
+                    description: 'จัดการการเข้าถึงตามกฎที่กำหนดไว้ล่วงหน้า เช่น เวลา หรือระดับภัยคุกคาม โดยไม่คำนึงถึงบทบาท',
+                    pros: ['ควบคุมละเอียด', 'ปรับเปลี่ยนยืดหยุ่น'],
+                    cons: ['อาจเกิดความขัดแย้งของกฎ'],
+                    flexibility: 4,
+                    security: 3
+                },
+                {
+                    name: 'ABAC',
+                    title: 'Attribute-Based Access Control',
+                    description: 'ให้สิทธิ์การเข้าถึงตามคุณลักษณะของพนักงาน วัตถุ หรือสภาพแวดล้อม มีความแม่นยำสูง',
+                    pros: ['แม่นยำสูง', 'ปรับตามบริบทได้'],
+                    cons: ['ซับซ้อนในการนำไปใช้'],
+                    flexibility: 4.5,
+                    security: 4.5
+                }
+            ];
+
+            const acTitle = document.getElementById('ac-title');
+            const acDescription = document.getElementById('ac-description');
+            const acProsCons = document.getElementById('ac-pros-cons');
+
+            function updateAccessControlDetails(index) {
+                const data = accessControlData[index];
+                acTitle.textContent = data.title;
+                acDescription.textContent = data.description;
+
+                let prosConsHtml = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">';
+                prosConsHtml += '<div><h5 class="font-semibold mb-2 text-green-600">ข้อดี</h5><ul class="list-disc list-inside text-gray-600">';
+                data.pros.forEach(pro => {
+                    prosConsHtml += `<li>${pro}</li>`;
+                });
+                prosConsHtml += '</ul></div>';
+                
+                prosConsHtml += '<div><h5 class="font-semibold mb-2 text-red-600">ข้อเสีย</h5><ul class="list-disc list-inside text-gray-600">';
+                data.cons.forEach(con => {
+                    prosConsHtml += `<li>${con}</li>`;
+                });
+                prosConsHtml += '</ul></div></div>';
+                
+                acProsCons.innerHTML = prosConsHtml;
+            }
+
+            const ctx = document.getElementById('accessControlChart').getContext('2d');
+            const accessControlChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: accessControlData.map(d => d.name),
+                    datasets: [
+                        {
+                            label: 'ความยืดหยุ่น',
+                            data: accessControlData.map(d => d.flexibility),
+                            backgroundColor: 'rgba(163, 126, 99, 0.6)',
+                            borderColor: 'rgba(163, 126, 99, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'ความปลอดภัย',
+                            data: accessControlData.map(d => d.security),
+                            backgroundColor: 'rgba(75, 75, 75, 0.6)',
+                            borderColor: 'rgba(75, 75, 75, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 5,
+                            title: {
+                                display: true,
+                                text: 'ระดับ (1=ต่ำ, 5=สูง)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += context.parsed.x;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const chartElement = elements[0];
+                            const index = chartElement.index;
+                            updateAccessControlDetails(index);
+                        }
+                    }
+                }
+            });
+
+            const roadmapSteps = [
+                { title: "ประเมินระบบนิเวศข้อมูล", content: "ทำความเข้าใจสถานะปัจจุบันของการจัดเก็บข้อมูล ความเป็นเจ้าของ และการใช้งาน เพื่อระบุช่องว่างและโอกาส" },
+                { title: "กำหนดวัตถุประสงค์", content: "ระบุเป้าหมายที่ชัดเจนเกี่ยวกับคุณภาพข้อมูล ความเป็นส่วนตัว การปฏิบัติตามกฎระเบียบ และความปลอดภัย" },
+                { title: "กำหนดนโยบาย", content: "พัฒนาแนวทางสำหรับการรวบรวม จัดเก็บ แบ่งปัน และใช้ข้อมูล โดยสอดคล้องกับกฎระเบียบและแนวปฏิบัติที่ดีที่สุด" },
+                { title: "กำหนดบทบาทและความรับผิดชอบ", content: "กำหนดบทบาทเฉพาะ (ผู้ดูแลข้อมูล เจ้าของข้อมูล) และความรับผิดชอบของพวกเขา" },
+                { title: "นำแนวปฏิบัติไปใช้", content: "ใช้โซลูชันสำหรับการทำโปรไฟล์ข้อมูล การสืบสายข้อมูล การจัดการเมตาดาต้า และแคตตาล็อกข้อมูล" },
+                { title: "ทำงานร่วมกันและสื่อสาร", content: "ส่งเสริมวัฒนธรรมการทำงานร่วมกันและการสื่อสาร เพื่อให้มั่นใจว่าทุกคนเข้าใจถึงความสำคัญของการกำกับดูแลข้อมูล" },
+                { title: "ตรวจสอบและวัดผล", content: "ติดตาม KPI ที่เกี่ยวข้องกับคุณภาพข้อมูล การปฏิบัติตามกฎระเบียบ และความปลอดภัยอย่างสม่ำเสมอ" },
+                { title: "การปรับปรุงอย่างต่อเนื่อง", content: "ประเมินและปรับปรุงแนวปฏิบัติอย่างต่อเนื่องตามข้อเสนอแนะ แนวโน้ม และความต้องการที่เปลี่ยนแปลงไป" }
+            ];
+
+            const stepList = document.getElementById('step-list');
+            const stepDetailTitle = document.getElementById('step-detail-title');
+            const stepDetailContent = document.getElementById('step-detail-content');
+
+            roadmapSteps.forEach((step, index) => {
+                const li = document.createElement('li');
+                li.className = 'step-item cursor-pointer';
+                li.dataset.index = index;
+                li.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="step-circle w-10 h-10 rounded-full border-2 border-gray-300 flex items-center justify-center font-bold text-gray-500 transition-colors">${index + 1}</div>
+                        <span class="step-title ml-4 text-lg text-gray-700 transition-colors">${step.title}</span>
+                    </div>
+                `;
+                stepList.appendChild(li);
+            });
+
+            const stepItems = document.querySelectorAll('.step-item');
+            stepItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    stepItems.forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    const index = item.dataset.index;
+                    const stepData = roadmapSteps[index];
+                    stepDetailTitle.textContent = `ขั้นตอนที่ ${parseInt(index) + 1}: ${stepData.title}`;
+                    stepDetailContent.textContent = stepData.content;
+                });
+            });
+            
+            if(stepItems.length > 0) {
+                stepItems[0].click();
+            }
+
+        });
+    </script>
+</body>
+</html>
